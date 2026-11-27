@@ -1,7 +1,7 @@
-const BUILD_ID = "69a4fdf908ae"
+const BUILD_ID = "13cf77e6fb9a"
 const CACHE_NAME = `crm-pwa-${BUILD_ID}`
 const APP_SCOPE = new URL('./', self.registration.scope)
-const PRECACHE_URLS = ["","apple-touch-icon.png","favicon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","icons.svg","manifest.webmanifest","assets/eb-garamond-latin-CRpggXlh.woff2","assets/es-D4THWdz3.js","assets/index-D7xUwj4K.css","assets/index-TTJSOI1B.js","assets/index.es-DUXKxZAC.js","assets/jspdf.es.min-BsyNeE-A.js","assets/purify.es-Bvo9QlJ8.js","assets/report.worker-CfkjNNw8.js"].map((path) => new URL(path, APP_SCOPE).href)
+const PRECACHE_URLS = ["","apple-touch-icon.png","favicon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","icons.svg","manifest.webmanifest","assets/eb-garamond-latin-CRpggXlh.woff2","assets/es-D4THWdz3.js","assets/index-B49EzxHQ.css","assets/index-Dt0Zo93H.js","assets/index.es-CGCqito9.js","assets/jspdf.es.min-H9CWsiIr.js","assets/purify.es-Bvo9QlJ8.js","assets/report.worker-B6RFK54w.js","assets/solutionWriteupPdf.worker-D5x9Z-5x.js"].map((path) => new URL(path, APP_SCOPE).href)
 const PRECACHE_SET = new Set(PRECACHE_URLS)
 const ASSET_PATH = new URL('assets/', APP_SCOPE).pathname
 
