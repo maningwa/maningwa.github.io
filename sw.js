@@ -1,9 +1,34 @@
-const BUILD_ID = "f3bff61b7ee5"
+const BUILD_ID = "2fcf5c18437b"
 const CACHE_NAME = `crm-pwa-${BUILD_ID}`
 const APP_SCOPE = new URL('./', self.registration.scope)
-const PRECACHE_URLS = ["","apple-touch-icon.png","favicon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","icons.svg","manifest.webmanifest","assets/eb-garamond-latin-CRpggXlh.woff2","assets/es-D4THWdz3.js","assets/index-BQexJz17.css","assets/index-iMrESS79.js","assets/index.es-EsEUFeN8.js","assets/jspdf.es.min-iadkTdy_.js","assets/purify.es-Bvo9QlJ8.js","assets/report.worker-L5PtTJXL.js","assets/solutionWriteupPdf.worker-D5x9Z-5x.js"].map((path) => new URL(path, APP_SCOPE).href)
+const PRECACHE_URLS = ["","apple-touch-icon.png","favicon.svg","icon-192.png","icon-512.png","icon-maskable-512.png","icons.svg","manifest.webmanifest","assets/eb-garamond-latin-CRpggXlh.woff2","assets/es-D4THWdz3.js","assets/index-4xPWNooZ.css","assets/index-BfRMabUb.js","assets/index.es-DN5eOHiZ.js","assets/jspdf.es.min-nGsIBe4V.js","assets/purify.es-Bvo9QlJ8.js","assets/report.worker-L5PtTJXL.js","assets/solutionWriteupPdf.worker-D5x9Z-5x.js"].map((path) => new URL(path, APP_SCOPE).href)
 const PRECACHE_SET = new Set(PRECACHE_URLS)
+const SHELL_URL = PRECACHE_URLS[0]
 const ASSET_PATH = new URL('assets/', APP_SCOPE).pathname
+
+// A dotted final segment names a real file (icon, manifest, hashed asset).
+// Everything else under the scope is a client-side route read by the router.
+function isAppRoute(url) {
+  const segment = url.pathname.replace(/[/]+$/, '').split('/').pop() ?? ''
+  return !segment.includes('.')
+}
+
+/*
+ * Static-host contract: the root document is the only page on disk. A refresh
+ * on a deep route such as /leads/123 asks for an app route, not for a file, so
+ * the worker must not fetch that URL. Serve the cached root shell and let the
+ * router read the URL; only a cold cache falls back to fetching the root
+ * document itself.
+ */
+async function appShell() {
+  const cache = await caches.open(CACHE_NAME)
+  const cached = await cache.match(SHELL_URL)
+  if (cached) return cached
+
+  const response = await fetch(SHELL_URL)
+  if (response.ok && response.type !== 'opaque') await cache.put(SHELL_URL, response.clone())
+  return response
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -57,15 +82,9 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(async () => {
-        const cache = await caches.open(CACHE_NAME)
-        const shell = await cache.match(PRECACHE_URLS[0])
-        if (shell) return shell
-        throw new Error('The app shell is not available offline.')
-      }),
-    )
+  if (request.mode === 'navigate' && isAppRoute(url)) {
+    // No request for the deep URL: on a static host that file does not exist.
+    event.respondWith(appShell())
     return
   }
 
